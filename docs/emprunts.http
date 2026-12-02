@@ -1,0 +1,62 @@
+@base = http://localhost:3000/api
+
+### 1. Sans être connecté → 401
+# @no-cookie-jar
+GET {{base}}/emprunts
+
+### 2. Connexion de Marc (utilisateur) → pose le cookie token
+POST {{base}}/users/login
+Content-Type: application/json
+
+{ "email": "marc@lord.com", "password": "azerty" }
+
+### 3. Mes emprunts → 200 (3 emprunts, dont 1 avec en_retard = 1)
+GET {{base}}/emprunts
+
+### 4. Emprunter un livre déjà emprunté → 409
+POST {{base}}/emprunts
+Content-Type: application/json
+
+{ "id_livre": 1, "date_retour_prevue": "2026-12-20" }
+
+### 5. Date de retour à plus de 30 jours → 400
+POST {{base}}/emprunts
+Content-Type: application/json
+
+{ "id_livre": 4, "date_retour_prevue": "2027-03-01" }
+
+### 6. Date de retour dans le passé → 400
+POST {{base}}/emprunts
+Content-Type: application/json
+
+{ "id_livre": 4, "date_retour_prevue": "2025-01-01" }
+
+### 7. Livre invalide → 400
+POST {{base}}/emprunts
+Content-Type: application/json
+
+{ "id_livre": "abc", "date_retour_prevue": "2026-12-20" }
+
+### 8. Retour du livre 4 (emprunt n°2, en retard) → 200
+PUT {{base}}/emprunts/2/retour
+
+### 9. Rendre deux fois → 409
+PUT {{base}}/emprunts/2/retour
+
+### 10. Emprunt inexistant → 404
+PUT {{base}}/emprunts/999/retour
+
+### 11. Emprunter le livre 4, maintenant disponible → 201
+POST {{base}}/emprunts
+Content-Type: application/json
+
+{ "id_livre": 4, "date_retour_prevue": "2026-12-20" }
+
+### 12. Connexion de John (admin), puis tentative de rendre l'emprunt de Marc → 403
+POST {{base}}/users/login
+Content-Type: application/json
+
+{ "email": "john@smith.com", "password": "azerty" }
+
+###
+PUT {{base}}/emprunts/1/retour
