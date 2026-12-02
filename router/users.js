@@ -74,7 +74,7 @@ router
       res.cookie("token", token, {
         httpOnly: true,
         secure: false, // Utiliser 'true' si HTTPS
-        sameSite: "lax",
+        sameSite: "strict",
       });
       res.json({ token });
     });
