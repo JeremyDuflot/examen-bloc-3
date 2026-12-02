@@ -1,18 +1,18 @@
 const mysql = require("mysql2");
 
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "libr",
-  password: "NIEN97BF21OZEFJOZEO",
-  database: "library",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
   allowPublicKeyRetrieval: process.env.NODE_ENV !== "production",
 });
 
 db.connect((err) => {
   if (err) {
-    throw err;
+    console.error("Connexion MySQL impossible :", err.message);
+    process.exit(1);
   }
-  console.log("Database Connected !");
 });
 
 module.exports = db;
