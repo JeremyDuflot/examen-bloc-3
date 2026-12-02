@@ -12,7 +12,10 @@ const BookDetails = () => {
 
   const today = toInputDate(new Date());
   const maxDate = toInputDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
-  const [returnDate, setReturnDate] = useState(maxDate);
+  const defaultDate = toInputDate(
+    new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+  );
+  const [returnDate, setReturnDate] = useState(defaultDate);
   const [loanMessage, setLoanMessage] = useState("");
 
   useEffect(() => {
@@ -87,6 +90,8 @@ const BookDetails = () => {
               min={today}
               max={maxDate}
               onChange={(e) => setReturnDate(e.target.value)}
+              onClick={(e) => e.target.showPicker?.()}
+              style={{ colorScheme: "light" }}
             />
           </label>
           <button onClick={handleLoan}>Emprunter ce livre</button>
