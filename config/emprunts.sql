@@ -1,4 +1,5 @@
 Use library;
+SET NAMES utf8mb4;
 
 CREATE TABLE `emprunts` (
   id_emprunt INT AUTO_INCREMENT PRIMARY KEY,
