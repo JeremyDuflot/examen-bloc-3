@@ -31,8 +31,11 @@ router
       (err, result) => {
         if (err) {
           console.error(err);
-          res.status(500).send("Problème SQL");
-        } else res.send("Utilisateur enregistré");
+          return res
+            .status(500)
+            .json({ message: "Erreur lors de l'inscription" });
+        }
+        res.status(201).json({ message: "Utilisateur enregistré" });
       },
     );
   })
@@ -58,12 +61,16 @@ router
     db.execute(sql, [email], async (err, results) => {
       if (err) throw err;
       if (results.length === 0) {
-        return res.status(400).send("Utilisateur non trouvé");
+        return res
+          .status(401)
+          .json({ message: "Email ou mot de passe incorrect" });
       }
       const user = results[0];
       const isMatch = await bcrypt.compare(password, user.mot_de_passe);
       if (!isMatch) {
-        return res.status(400).send("Mot de passe incorrect");
+        return res
+          .status(401)
+          .json({ message: "Email ou mot de passe incorrect" });
       }
 
       const token = jwt.sign(
