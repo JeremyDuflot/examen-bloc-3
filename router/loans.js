@@ -7,7 +7,7 @@ const { authenticateToken } = require("../middleware/auth");
 // GET
 router.get("/", authenticateToken, async (req, res) => {
   try {
-    const [rows] = await db.query(
+    const [rows] = await db.execute(
       `SELECT e.id_emprunt, e.date_emprunt, e.date_retour_prevue, e.date_retour_effective,
               l.id AS id_livre, l.titre, l.auteur,
               (e.date_retour_effective IS NULL AND DATEDIFF(CURRENT_DATE, e.date_emprunt) > 30) AS en_retard
@@ -43,7 +43,7 @@ router.post("/", authenticateToken, async (req, res) => {
 
   let bookReserved = false;
   try {
-    const [result] = await db.query(
+    const [result] = await db.execute(
       "UPDATE livres SET statut = 'emprunté' WHERE id = ? AND statut = 'disponible'",
       [id_livre],
     );
@@ -52,7 +52,7 @@ router.post("/", authenticateToken, async (req, res) => {
     }
     bookReserved = true;
 
-    await db.query(
+    await db.execute(
       "INSERT INTO emprunts (id_utilisateur, id_livre, date_retour_prevue) VALUES (?, ?, ?)",
       [req.user.id, id_livre, date_retour_prevue],
     );
@@ -74,7 +74,7 @@ router.post("/", authenticateToken, async (req, res) => {
 // PUT
 router.put("/:id/return", authenticateToken, async (req, res) => {
   try {
-    const [rows] = await db.query(
+    const [rows] = await db.execute(
       "SELECT id_utilisateur, id_livre, date_retour_effective FROM emprunts WHERE id_emprunt = ?",
       [req.params.id],
     );
@@ -86,11 +86,11 @@ router.put("/:id/return", authenticateToken, async (req, res) => {
     if (emprunt.date_retour_effective)
       return res.status(409).send("Livre déjà rendu");
 
-    await db.query(
+    await db.execute(
       "UPDATE emprunts SET date_retour_effective = CURRENT_DATE WHERE id_emprunt = ?",
       [req.params.id],
     );
-    await db.query("UPDATE livres SET statut = 'disponible' WHERE id = ?", [
+    await db.execute("UPDATE livres SET statut = 'disponible' WHERE id = ?", [
       emprunt.id_livre,
     ]);
     res.send("Retour enregistré");

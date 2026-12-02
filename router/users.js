@@ -13,7 +13,7 @@ const {
 router
   .get("/", authenticateToken, isAdmin, (_, res) => {
     const sql = "SELECT * FROM utilisateurs";
-    db.query(sql, (err, results) => {
+    db.execute(sql, (err, results) => {
       if (err) throw err;
       res.json(results);
     });
@@ -25,7 +25,7 @@ router
     const hashedPassword = await bcrypt.hash(password, 10);
     const sql =
       "INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)";
-    db.query(
+    db.execute(
       sql,
       [name, prenom, email, hashedPassword, role || "utilisateur"],
       (err, result) => {
@@ -46,7 +46,7 @@ router
     const { nom, prenom, email, role } = req.body;
     const sql =
       "UPDATE utilisateurs SET nom = ?, prenom = ?, email = ?, role = ? WHERE id = ?";
-    db.query(sql, [nom, prenom, email, role, req.params.id], (err) => {
+    db.execute(sql, [nom, prenom, email, role, req.params.id], (err) => {
       if (err) throw err;
       res.send("Utilisateur mis à jour");
     });
@@ -55,7 +55,7 @@ router
   .post("/login", (req, res) => {
     const { email, password } = req.body;
     const sql = "SELECT * FROM utilisateurs WHERE email = ?";
-    db.query(sql, [email], async (err, results) => {
+    db.execute(sql, [email], async (err, results) => {
       if (err) throw err;
       if (results.length === 0) {
         return res.status(400).send("Utilisateur non trouvé");
@@ -82,7 +82,7 @@ router
 
   .get("/:id", authenticateToken, (req, res) => {
     const sql = "SELECT * FROM utilisateurs WHERE id = ?";
-    db.query(sql, [req.params.id], (err, result) => {
+    db.execute(sql, [req.params.id], (err, result) => {
       if (err) throw err;
       res.json(result);
     });
