@@ -41,6 +41,7 @@ router.post("/", authenticateToken, async (req, res) => {
       .send("La date de retour doit être dans les 30 prochains jours");
   }
 
+  let bookReserved = false;
   try {
     const [result] = await db.query(
       "UPDATE livres SET statut = 'emprunté' WHERE id = ? AND statut = 'disponible'",
@@ -49,6 +50,7 @@ router.post("/", authenticateToken, async (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(409).send("Livre introuvable ou déjà emprunté");
     }
+    bookReserved = true;
 
     await db.query(
       "INSERT INTO emprunts (id_utilisateur, id_livre, date_retour_prevue) VALUES (?, ?, ?)",
@@ -57,6 +59,14 @@ router.post("/", authenticateToken, async (req, res) => {
     res.status(201).send("Livre emprunté");
   } catch (err) {
     console.error(err);
+    // ➕ l'emprunt n'a pas été créé → on rend le livre à nouveau disponible
+    if (bookReserved) {
+      await db
+        .query("UPDATE livres SET statut = 'disponible' WHERE id = ?", [
+          id_livre,
+        ])
+        .catch((e) => console.error(e));
+    }
     res.status(500).send("Erreur serveur");
   }
 });
