@@ -6,7 +6,7 @@ const cors = require("cors");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const db = require("./services/database");
-const empruntsRouter = require("./router/emprunts");
+const loansRouter = require("./router/loans");
 
 const { authenticateToken } = require("./middleware/auth");
 
@@ -23,7 +23,7 @@ router.use(cors(corsOptions));
 router.use(cookieParser());
 router.use("/api/books", booksrouter);
 router.use("/api/users", usersRouter);
-router.use("/api/emprunts", empruntsRouter);
+router.use("/api/loans", loansRouter);
 
 router.post("/api/logout", (req, res) => {
   req.session.destroy();

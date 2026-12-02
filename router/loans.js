@@ -31,7 +31,7 @@ router.post("/", authenticateToken, async (req, res) => {
   if (!Number.isInteger(Number(id_livre)) || Number(id_livre) <= 0) {
     return res.status(400).send("Livre invalide");
   }
-  const retour = new Date(date_retour_prevue);
+  const retour = new Date(`${date_retour_prevue}T00:00:00`);
   const aujourdhui = new Date();
   aujourdhui.setHours(0, 0, 0, 0);
   const jours = (retour - aujourdhui) / (1000 * 60 * 60 * 24);
@@ -62,7 +62,7 @@ router.post("/", authenticateToken, async (req, res) => {
 });
 
 // PUT
-router.put("/:id/retour", authenticateToken, async (req, res) => {
+router.put("/:id/return", authenticateToken, async (req, res) => {
   try {
     const [rows] = await db.query(
       "SELECT id_utilisateur, id_livre, date_retour_effective FROM emprunts WHERE id_emprunt = ?",
