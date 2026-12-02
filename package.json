@@ -11,5 +11,8 @@
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.10.0",
     "nodemon": "^3.1.4"
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true
   }
 }
