@@ -20,4 +20,4 @@ INSERT INTO emprunts (id_utilisateur, id_livre, date_emprunt, date_retour_prevue
 (2, 4, CURRENT_DATE - INTERVAL 40 DAY, CURRENT_DATE - INTERVAL 10 DAY, NULL), -- emprunt en retard
 (2, 1, CURRENT_DATE - INTERVAL 60 DAY, CURRENT_DATE - INTERVAL 40 DAY, CURRENT_DATE - INTERVAL 45 DAY); -- emprunt rendu
 
-UPDATE livres SET statut = 'emprunté' WHERE id = 4;
+UPDATE livres SET statut = 'emprunté' WHERE id IN (1, 4);
